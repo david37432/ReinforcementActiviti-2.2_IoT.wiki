@@ -132,3 +132,6 @@ A pesar de los desafíos encontrados, estos fueron resueltos mediante **ajustes 
 1. Nguyen, T., et al. (2021). "Embedded Web Servers in IoT Systems: A Performance Analysis." *Journal of IoT Research*.
 2. Smith, J., et al. (2020). "Temperature and Humidity Monitoring with DHT Sensors." *Sensors & Actuators Journal*.
 3. Lee, K., et al. (2019). "Air Quality Monitoring Using Low-Cost PM Sensors." *Environmental Monitoring Journal*.
+### **Anexos**
+#### Roles 
+[ROLES](https://www.canva.com/design/DAGiTsaTXM4/COwkwoXaUA0NR4nM4SEz3g/edit?utm_content=DAGiTsaTXM4&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton)
