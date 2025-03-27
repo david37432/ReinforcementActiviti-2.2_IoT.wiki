@@ -36,8 +36,8 @@ Debido a limitaciones de la plataforma:
 ## 1. Configuración Inicial
 
 - **Asignación de IPs estáticas:**
-  - **Broker:** `192.168.1.10`
-  - **ESP32:** `192.168.1.20`
+  - **Broker:** `192.168.25.2`
+  - **ESP32:** `192.168.25.1`
 - **Conexión mediante home gateway.**
 - **Autenticación automática configurada para:**
   - Generación de credenciales persistentes en el broker.
@@ -84,3 +84,6 @@ Debido a limitaciones de la plataforma:
 5. **OASIS Standard**, "MQTT Version 3.1.1", 2014 (*Sección 4 - Seguridad*).
 
 ---
+# Anexos 
+## Acta de Integrantes y responsabilidades 
+[**Acta de Integrantes y Responsabilidades**](https://www.canva.com/design/DAGi8pQ3Bj4/R5g2cN6YbL3v__PQELC31g/edit?utm_content=DAGi8pQ3Bj4&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton)
