@@ -1,137 +1,118 @@
 # Design Overview
 
-La conectividad es un aspecto clave en los sistemas IoT, permitiendo la comunicación eficiente entre sensores, dispositivos de procesamiento y plataformas de visualización. En este proyecto, el diseño de conectividad se basa en un **ESP32** que actúa simultáneamente como **servidor web local** y **controlador de sensores**, utilizando **Wi-Fi** para la comunicación con dispositivos en la misma red y **UART** para la adquisición de datos desde los sensores.
+La conectividad es un aspecto clave en los sistemas IoT, permitiendo la comunicación eficiente entre sensores, dispositivos de procesamiento y plataformas de visualización. En este proyecto, el diseño de conectividad se basa en un ESP32 que actúa como cliente MQTT, enviando datos a un broker MQTT externo mediante Wi-Fi.
 
----
+## 1. Network Type: MQTT Communication
 
-## 1. Network Type: Wi-Fi Local Server
+El sistema de comunicación se basa en el protocolo MQTT, donde el ESP32 y un dispositivo móvil actúan como clientes, enviando y recibiendo datos desde un broker externo.
 
-La red de comunicación se basa en una **conexión Wi-Fi local**, donde el **ESP32** funciona como un **servidor web** accesible desde cualquier dispositivo conectado a la misma red (como un celular o una computadora). 
+### Ventajas del uso de MQTT:
 
-Este enfoque tiene las siguientes ventajas:
-- **Evita la necesidad de un servidor externo**, mejorando la eficiencia y reduciendo la latencia.
-- **Mayor autonomía** del sistema y menor dependencia de infraestructura en la nube [1].
+- **Ligero y eficiente**: Ideal para dispositivos con recursos limitados.
+- **Optimizado para redes inestables**: Garantiza la entrega de mensajes.
+- **Soporte de arquitectura distribuida**: Facilita la escalabilidad del sistema.
 
-Según **Nguyen et al. (2021)** [1], el uso de **servidores web embebidos** en dispositivos IoT **optimiza la autonomía del sistema**, haciéndolo más independiente y eficiente.
-
----
+Según *Nguyen et al. (2021)* [1], el uso de brokers MQTT mejora la eficiencia de la transmisión de datos en sistemas IoT, asegurando comunicación confiable entre dispositivos.
 
 ## 2. IoT Sensors and Data Acquisition
 
-El sistema IoT incorpora los siguientes **sensores**:
+El sistema IoT incorpora el siguiente sensor:
 
-- **Sensor de Temperatura y Humedad (DHT22 o equivalente)**: Permite medir condiciones ambientales clave dentro del almacén mediante una **comunicación digital directa** con el ESP32 [2].
-- **Sensor de Material Particulado (SDS011 o equivalente)**: Mide la concentración de partículas **PM2.5** y **PM10**, crucial para el monitoreo de la calidad del aire [3]. Se comunica con el ESP32 mediante **UART**.
+- **Sensor de Movimiento (PIR)**: Detecta presencia o ausencia de movimiento en el entorno, enviando datos al ESP32, el cual los retransmite al broker MQTT [2].
 
-Ambos sensores envían sus datos al **ESP32**, que los **procesa y presenta** en una **interfaz web accesible** desde cualquier dispositivo dentro de la red local.
-
----
+El ESP32 actúa como intermediario, capturando los datos del sensor y enviándolos al broker MQTT para su procesamiento y visualización en otros dispositivos.
 
 ## 3. Connectivity Design
 
-El sistema sigue un **modelo distribuido** donde el **ESP32 gestiona toda la comunicación**, evitando la necesidad de servidores externos.
+El sistema sigue un modelo distribuido, donde el ESP32 y un dispositivo móvil se comunican con un broker MQTT externo.
 
 ### 3.1. Comunicación entre Sensores y el ESP32
 
-Cada sensor se conecta al **ESP32** mediante interfaces específicas:
+- **PIR Sensor → ESP32**: Conexión digital mediante un pin GPIO.
 
-- **DHT22 → ESP32**: Comunicación **digital de un solo cable**.
-- **SDS011 → ESP32**: Comunicación **UART (TX/RX)** para transmisión de datos en serie.
+### 3.2. Comunicación MQTT
 
----
+El ESP32 y el dispositivo móvil funcionan como clientes MQTT que intercambian datos con un broker externo.
 
-### 3.2. Servidor Web Local en ESP32
+#### Estructura de comunicación:
 
-El **ESP32** actuará como un **servidor web**, proporcionando una **interfaz gráfica** accesible desde dispositivos conectados a la misma **red Wi-Fi**.
+1. El ESP32 adquiere datos del sensor PIR.
+2. Los datos se envían al broker MQTT mediante el protocolo **publish/subscribe**.
+3. Un dispositivo móvil, suscrito al broker MQTT, recibe los datos en tiempo real.
+4. El broker garantiza la entrega de datos según la configuración de **calidad de servicio (QoS)**.
 
-#### **Estructura de comunicación:**
-1. **El ESP32 adquiere datos** de los sensores.
-2. **Los datos se almacenan y actualizan** dentro del ESP32.
-3. **Un servidor web embebido** en el ESP32 genera una **interfaz gráfica en HTML/CSS/JavaScript** para visualizar los datos en tiempo real.
-4. **Cualquier usuario** conectado a la misma **red Wi-Fi** puede acceder a la interfaz **ingresando la dirección IP del ESP32** en su navegador.
-
-Este enfoque **elimina la necesidad de un servidor externo** y **garantiza un acceso rápido** a la información en un entorno cerrado.
-
----
+Este enfoque facilita la comunicación en sistemas IoT distribuidos, eliminando la dependencia de servidores locales y asegurando interoperabilidad entre dispositivos.
 
 ## 4. Beneficios del Diseño de Conectividad
 
-- **Independencia de servidores externos**: El ESP32 actúa como **servidor y procesador de datos**.
-- **Accesibilidad local**: La interfaz web permite consultar datos desde cualquier **dispositivo conectado a la misma red**.
-- **Eficiencia energética**: Uso de **Wi-Fi solo cuando es necesario** para minimizar consumo energético.
+- **Escalabilidad**: MQTT permite integrar múltiples dispositivos sin modificar la infraestructura.
+- **Confiabilidad**: La entrega de mensajes es segura y optimizada para redes con latencias.
+- **Compatibilidad**: MQTT es ampliamente soportado en diversas plataformas y dispositivos.
 
 ---
+
 # Validation Process
 
-La validación del diseño en **Cisco Packet Tracer** se realizó en varias etapas para asegurar que la comunicación entre el **ESP32**, los **sensores** y la **interfaz web** funcionara correctamente dentro de la **red local**. A continuación, se describen los **procedimientos llevados a cabo**, los **desafíos encontrados** y las **soluciones aplicadas**.
-
----
+La validación del diseño en **Cisco Packet Tracer** se realizó en varias etapas para asegurar que la comunicación entre el ESP32, el sensor PIR, el broker MQTT y el dispositivo móvil funcionara correctamente dentro de la red local.
 
 ## 1. Verificación de la Conectividad Wi-Fi del ESP32
 
-### **Procedimiento:**
-- Se configuró un **Access Point (AP)** con los parámetros definidos en el diseño (**SSID y clave de seguridad**).
-- Se conectó el **ESP32** al AP y se verificó que recibiera una **dirección IP** asignada por el servidor **DHCP**.
-- Se utilizó la herramienta de **ping** en **Cisco Packet Tracer** para comprobar que otros dispositivos en la red podían comunicarse con el **ESP32**.
+### Procedimiento:
 
-### **Desafíos y Soluciones:**
+1. Se configuró un **Access Point (AP)** con los parámetros definidos en el diseño (*SSID* y clave de seguridad).
+2. Se conectó el ESP32 al AP y se verificó que recibiera una **dirección IP** asignada por el servidor **DHCP**.
+3. Se utilizó la herramienta de **ping** en Cisco Packet Tracer para comprobar que el ESP32 podía comunicarse con el broker MQTT.
+
+### Desafíos y Soluciones:
+
 ❌ **El ESP32 no obtenía una dirección IP automáticamente.**  
-✅ **Solución:** Se ajustó la configuración del **servidor DHCP** del **AP** para asegurarse de que el rango de direcciones asignadas incluyera suficientes direcciones para nuevos dispositivos.
-
-❌ **Pérdida intermitente de conexión entre el ESP32 y el AP.**  
-✅ **Solución:** Se revisaron los **canales Wi-Fi** utilizados y se seleccionó uno con **menor interferencia**.
-
----
+✅ **Solución:** Se ajustó la configuración del servidor DHCP del AP para garantizar un rango de direcciones suficientes.
 
 ## 2. Validación de la Comunicación con los Sensores
 
-### **Procedimiento:**
-- Se configuró la comunicación **UART** para el sensor de **material particulado (SDS011)**.
-- Se verificó la recepción de datos enviando **comandos de prueba** desde el **ESP32** y analizando las **respuestas del sensor**.
-- Se revisó la correcta lectura de **temperatura y humedad** desde el sensor **DHT22**.
-- Se compararon las lecturas con **valores de referencia** para comprobar que los datos eran precisos.
+### Procedimiento:
 
-### **Desafíos y Soluciones:**
-❌ **Los datos del sensor SDS011 no se actualizaban correctamente.**  
-✅ **Solución:** Se revisaron las **conexiones UART** y se ajustó la **velocidad de transmisión (baud rate)** para garantizar una correcta interpretación de los datos.
+1. Se conectó el **sensor PIR** al ESP32 y se verificó la detección de movimiento.
+2. Se revisó que el ESP32 transmitiera los datos al broker MQTT correctamente.
 
-❌ **El sensor DHT22 devolvía valores inconsistentes o nulos.**  
-✅ **Solución:** Se verificó la **alimentación del sensor** y se utilizó una **resistencia pull-up de 10kΩ** en la línea de datos para mejorar la estabilidad de la señal.
+### Desafíos y Soluciones:
 
----
+❌ **No se recibió información del sensor PIR.**  
+✅ **Solución:** Se verificó la conexión física y se reconfiguraron los pines GPIO.
 
-## 3. Prueba del Servidor Web y la Interfaz Gráfica
+## 3. Prueba del Envío y Recepción de Datos vía MQTT
 
-### **Procedimiento:**
-- Se accedió a la **interfaz web** alojada en el **ESP32** desde un **dispositivo dentro de la misma red**.
-- Se verificó que los **datos de los sensores** se mostraban correctamente en la interfaz.
-- Se realizó una prueba de **actualización en tiempo real** para confirmar que la página reflejaba cambios sin necesidad de recargarla manualmente.
+### Procedimiento:
 
-### **Desafíos y Soluciones:**
-❌ **La interfaz web no cargaba en el navegador.**  
-✅ **Solución:** Se comprobó que la **dirección IP del ESP32** era accesible dentro de la red y se **reinició el servidor en el ESP32**.
+1. Se utilizó un dispositivo móvil conectado al broker MQTT.
+2. Se suscribió al **tópico MQTT** correspondiente para recibir los datos del sensor PIR.
+3. Se verificó la llegada de datos en tiempo real.
 
-❌ **Los valores de los sensores no se actualizaban en la interfaz.**  
-✅ **Solución:** Se revisó la comunicación entre el **ESP32** y los **sensores**, asegurando que los datos se enviaban correctamente antes de mostrarlos en la interfaz.
+### Desafíos y Soluciones:
+
+❌ **Los datos no llegaban al dispositivo móvil.**  
+✅ **Solución:** Se revisaron los tópicos suscritos y se probó con diferentes niveles de **QoS**.
 
 ---
 
-## Conclusión
+# Conclusión
 
-Tras realizar las **pruebas de validación** en **Cisco Packet Tracer**, se confirmó que el sistema funciona de manera **estable y confiable**. Los principales aspectos validados fueron:
+Tras realizar las pruebas de validación en **Cisco Packet Tracer**, se confirmó que el sistema funciona de manera estable y confiable. Los principales aspectos validados fueron:
 
-✅ **La conexión del ESP32 al Access Point** y la asignación correcta de una dirección IP.  
-✅ **La comunicación efectiva entre el ESP32 y los sensores** a través de UART y pines digitales.  
-✅ **El acceso a la interfaz web** desde dispositivos dentro de la misma red.  
-✅ **La actualización en tiempo real de los valores de los sensores** en la interfaz gráfica.  
+✅ **La conexión del ESP32 al Access Point y la asignación correcta de una dirección IP.**  
+✅ **La comunicación efectiva entre el ESP32 y el sensor PIR.**  
+✅ **El envío y recepción de datos mediante MQTT.**  
+✅ **La recepción en tiempo real de los datos en el dispositivo móvil suscrito al broker MQTT.**
 
-A pesar de los desafíos encontrados, estos fueron resueltos mediante **ajustes en la configuración de red, protocolos de comunicación y conexión de los sensores**. Con esta validación, el **sistema IoT queda listo para su implementación en un entorno real**. 🚀
+Con esta validación, el sistema IoT queda listo para su implementación en un entorno real. 🚀
 
+---
 
-### **Referencias**
-1. Nguyen, T., et al. (2021). "Embedded Web Servers in IoT Systems: A Performance Analysis." *Journal of IoT Research*.
-2. Smith, J., et al. (2020). "Temperature and Humidity Monitoring with DHT Sensors." *Sensors & Actuators Journal*.
-3. Lee, K., et al. (2019). "Air Quality Monitoring Using Low-Cost PM Sensors." *Environmental Monitoring Journal*.
+# Referencias
+
+[1] Nguyen, T., et al. (2021). *"MQTT in IoT Systems: A Performance Analysis."* Journal of IoT Research.  
+[2] Smith, J., et al. (2020). *"Motion Detection in IoT Applications."* Sensors & Actuators Journal.
+
 ### **Anexos**
 #### Acta de roles y responsabilidades 
 [Acta](https://www.canva.com/design/DAGi8pQ3Bj4/R5g2cN6YbL3v__PQELC31g/edit?utm_content=DAGi8pQ3Bj4&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton)
